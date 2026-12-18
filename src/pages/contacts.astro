@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+const paragraphs = site.contacts.split(/\n\s*\n/);
+---
+<Base title="контакты">
+  <h1 class="section-title">контакты</h1>
+  <div class="prose">
+    {paragraphs.map((p) => <p>{p}</p>)}
+    <p>{site.socials.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener">{s.name}</a></>)}</p>
+  </div>
+</Base>

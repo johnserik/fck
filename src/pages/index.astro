@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { categories } from '../lib/categories';
+import { getEntries } from '../lib/entries';
+import { url } from '../lib/url';
+
+const PER_SHELF = 12;
+const all = await getEntries();
+const shelves = categories.map((c) => ({
+  ...c,
+  items: all.filter((e) => e.data.category === c.slug),
+}));
+---
+<Base>
+  {shelves.map((s) => (
+    <section class="shelf">
+      <h2 class="section-title">
+        <a href={url(`/category/${s.slug}/`)}>{s.name}</a>
+        {s.items.length > PER_SHELF && <a class="more" href={url(`/category/${s.slug}/`)}>все {s.items.length} →</a>}
+      </h2>
+      <div class="row">
+        {s.items.length
+          ? s.items.slice(0, PER_SHELF).map((e) => <Card entry={e} />)
+          : Array.from({ length: 6 }).map(() => <div class="skeleton" aria-hidden="true" />)}
+      </div>
+    </section>
+  ))}
+</Base>

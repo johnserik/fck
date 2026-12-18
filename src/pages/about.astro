@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+const paragraphs = site.about.split(/\n\s*\n/);
+---
+<Base title="о сайте">
+  <h1 class="section-title">о сайте</h1>
+  <div class="prose">{paragraphs.map((p) => <p>{p}</p>)}</div>
+</Base>

@@ -1,0 +1,13 @@
+{
+  "title": "fck.",
+  "description": "Мой личный каталог: фильмы, сериалы, аниме, книги, комиксы и статьи с оценками.",
+  "socials": [
+    { "name": "telegram", "url": "https://t.me/" },
+    { "name": "instagram", "url": "https://instagram.com/" },
+    { "name": "tiktok", "url": "https://tiktok.com/" },
+    { "name": "twitter", "url": "https://x.com/" },
+    { "name": "youtube", "url": "https://youtube.com/" }
+  ],
+  "about": "Здесь я собираю всё, что посмотрел, прочитал и запомнил, и ставлю этому оценки.\n\nТекст можно поменять в админке Pages CMS (раздел «Настройки сайта»).",
+  "contacts": "Пишите в telegram или на почту.\n\nТекст можно поменять в админке Pages CMS (раздел «Настройки сайта»)."
+}
