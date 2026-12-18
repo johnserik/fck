@@ -1,0 +1,13 @@
+# Телеграм-бот для добавления записей в каталог. Инструкция: bot/README.md
+name = "fck-bot"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+
+# Несекретные настройки. Секреты (токены и ваш Telegram id) задаются
+# в Cloudflare: Settings → Variables and Secrets, см. README.
+[vars]
+GITHUB_REPO = "johnserik/fck"
+GITHUB_BRANCH = "main"
+SITE_URL = "https://johnserik.github.io/fck"
+TIMEZONE = "Asia/Almaty"
+SHIKIMORI_URL = "https://shikimori.io"

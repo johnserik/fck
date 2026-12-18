@@ -63,6 +63,10 @@ content:
       - name: note
         label: Короткая заметка
         type: text
+      - name: description
+        label: Описание (о чём)
+        type: text
+        description: 'Бот заполняет его сам из TMDB, Shikimori или Google Books.'
       - name: body
         label: Отзыв
         type: rich-text
