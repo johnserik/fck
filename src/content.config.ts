@@ -15,6 +15,7 @@ const entries = defineCollection({
     year: z.number().nullish(),
     link: z.string().nullish(),
     note: z.string().nullish(),
+    description: z.string().nullish(),
   }),
 });
 
