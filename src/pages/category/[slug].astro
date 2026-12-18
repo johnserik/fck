@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { categories } from '../../lib/categories';
+import { getEntries } from '../../lib/entries';
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { slug: c.slug }, props: { name: c.name } }));
+}
+
+const { slug } = Astro.params;
+const { name } = Astro.props;
+const items = await getEntries(slug);
+const sort = 'date';
+---
+<Base title={name} active={slug}>
+  <h1 class="section-title">{name} <span class="count">{items.length}</span></h1>
+  <div class="sorter" role="group" aria-label="Сортировка">
+    <button type="button" data-sort="date" class="on">новые</button>
+    <button type="button" data-sort="rating">по оценке</button>
+    <button type="button" data-sort="title">по названию</button>
+  </div>
+  {items.length ? (
+    <div class="grid" id="grid">
+      {items.map((e) => (
+        <div data-date={e.data.date.getTime()} data-rating={e.data.rating ?? -1} data-title={e.data.title.toLowerCase()}>
+          <Card entry={e} />
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p class="empty">Здесь пока пусто.</p>
+  )}
+</Base>
+
+<script>
+  const grid = document.getElementById('grid');
+  document.querySelectorAll<HTMLButtonElement>('.sorter button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!grid) return;
+      document.querySelectorAll('.sorter button').forEach((b) => b.classList.toggle('on', b === btn));
+      const key = btn.dataset.sort!;
+      const items = [...grid.children] as HTMLElement[];
+      items.sort((a, b) =>
+        key === 'title'
+          ? a.dataset.title!.localeCompare(b.dataset.title!, 'ru')
+          : Number(b.dataset[key]) - Number(a.dataset[key]),
+      );
+      grid.append(...items);
+    });
+  });
+</script>
+
+<style>
+  .count { color: var(--muted); font-weight: 400; font-size: 1rem; }
+  .sorter { display: flex; gap: 8px; margin: 4px 0 20px; }
+  .sorter button {
+    border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer;
+    background: var(--input); color: var(--muted); font: inherit; font-size: 0.95rem;
+  }
+  .sorter button.on { background: var(--accent); color: #111; }
+  .empty { color: var(--muted); }
+</style>

@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+import { categories } from '../lib/categories';
+import { url } from '../lib/url';
+
+interface Props { title?: string; description?: string; active?: string }
+const { title, description = site.description, active } = Astro.props;
+const pageTitle = title ? `${title} · ${site.title}` : site.title;
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <script is:inline>
+      (function () {
+        document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="logo" href={url('/')}>fck<span>.</span></a>
+      <div class="tools">
+        <button class="theme" type="button" aria-label="Сменить тему" id="theme-toggle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+            <path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" />
+          </svg>
+        </button>
+        <form class="search" action={url('/search/')} method="get" role="search">
+          <input type="search" name="q" placeholder="поиск" aria-label="Поиск" autocomplete="off" />
+        </form>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <nav class="cats" aria-label="Категории">
+          {categories.map((c) => (
+            <a href={url(`/category/${c.slug}/`)} class:list={{ active: active === c.slug }}>{c.name}</a>
+          ))}
+        </nav>
+        <nav class="socials" aria-label="Соцсети">
+          {site.socials.map((s) => <a href={s.url} target="_blank" rel="noopener">{s.name}</a>)}
+        </nav>
+        <nav class="pages">
+          <a href={url('/about/')} class:list={{ active: path.includes('/about') }}>о сайте</a>
+          <a href={url('/contacts/')} class:list={{ active: path.includes('/contacts') }}>контакты</a>
+        </nav>
+      </aside>
+      <main class="content">
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+        root.dataset.theme = next;
+        localStorage.setItem('theme', next);
+      });
+    </script>
+  </body>
+</html>

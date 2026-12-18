@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+<Base title="не найдено">
+  <h1 class="section-title">такой страницы нет</h1>
+  <p><a href={url('/')} style="color: var(--accent)">на главную →</a></p>
+</Base>

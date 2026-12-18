@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+const bundle = url('/pagefind/');
+---
+<Base title="поиск">
+  <h1 class="section-title">поиск</h1>
+  <div id="search" data-bundle={bundle}></div>
+  <noscript>Для поиска нужен JavaScript.</noscript>
+  <link rel="stylesheet" href={`${bundle}pagefind-ui.css`} />
+  <script is:inline src={`${bundle}pagefind-ui.js`}></script>
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('search');
+      if (!window.PagefindUI) {
+        el.textContent = 'Поиск работает только на собранном сайте (npm run build && npm run preview).';
+        return;
+      }
+      var ui = new PagefindUI({
+        element: '#search',
+        bundlePath: el.dataset.bundle,
+        showImages: true,
+        showSubResults: false,
+        resetStyles: false,
+        translations: {
+          placeholder: 'поиск',
+          clear_search: 'очистить',
+          load_more: 'показать ещё',
+          zero_results: 'Ничего не нашлось по запросу «[SEARCH_TERM]»',
+          many_results: 'Найдено: [COUNT]',
+          one_result: 'Найдено: 1',
+          filters_label: 'Фильтры',
+        },
+      });
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) {
+        ui.triggerSearch(q);
+        var top = document.querySelector('.search input');
+        if (top) top.value = q;
+      }
+    })();
+  </script>
+</Base>
+
+<style is:global>
+  #search {
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--text);
+    --pagefind-ui-background: var(--input);
+    --pagefind-ui-border: var(--input);
+    --pagefind-ui-tag: var(--input);
+    --pagefind-ui-font: inherit;
+    max-width: 820px;
+  }
+  #search .pagefind-ui__filter-panel { display: none; }
+</style>

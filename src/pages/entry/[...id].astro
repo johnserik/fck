@@ -1,0 +1,77 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getEntries, coverUrl, hueFor, formatDate } from '../../lib/entries';
+import { categoryName } from '../../lib/categories';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const entries = await getEntries();
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const cover = coverUrl(entry);
+const stars = d.rating != null ? Math.round(d.rating) : undefined;
+---
+<Base title={d.title} description={d.note ?? undefined} active={d.category}>
+  <article class="entry" data-pagefind-body>
+    <div class="cover">
+      {cover ? (
+        <img src={cover} alt={d.title} data-pagefind-meta="image[src]" />
+      ) : (
+        <div class="placeholder" style={`--h:${hueFor(d.title)}`}><span>{d.title}</span></div>
+      )}
+    </div>
+    <div class="info">
+      <a class="cat" href={url(`/category/${d.category}/`)} data-pagefind-filter="category">{categoryName(d.category)}</a>
+      <h1 data-pagefind-meta="title">{d.title}</h1>
+      {(d.author || d.year) && (
+        <p class="meta">{[d.author, d.year].filter(Boolean).join(' · ')}</p>
+      )}
+      {stars !== undefined && (
+        <div class="rating" aria-label={`Оценка ${d.rating} из 10`}>
+          <span class="num">{d.rating}</span><span class="of">/10</span>
+          <span class="stars" aria-hidden="true">
+            {Array.from({ length: 10 }).map((_, i) => <i class:list={{ on: i < stars }} />)}
+          </span>
+        </div>
+      )}
+      <p class="date" data-pagefind-ignore>добавлено {formatDate(d.date)}</p>
+      {d.note && <p class="note">{d.note}</p>}
+      <div class="prose"><Content /></div>
+      {d.link && <p><a class="link" href={d.link} target="_blank" rel="noopener">открыть оригинал →</a></p>}
+    </div>
+  </article>
+</Base>
+
+<style>
+  .entry { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: start; }
+  .cover { border-radius: var(--radius); overflow: hidden; aspect-ratio: 3 / 4; background: var(--card); }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .placeholder {
+    height: 100%; display: flex; align-items: flex-end; padding: 20px; color: #fff;
+    background: linear-gradient(160deg, hsl(var(--h) 45% 32%), hsl(calc(var(--h) + 40) 50% 12%));
+    font-size: 1.5rem; font-weight: 700;
+  }
+  .cat { color: var(--muted); font-size: 1rem; }
+  .cat:hover { color: var(--accent); }
+  h1 { margin: 4px 0 4px; font-size: 2.4rem; line-height: 1.15; }
+  .meta { color: var(--muted); margin: 0 0 16px; }
+  .rating { display: flex; align-items: baseline; gap: 4px; margin: 12px 0; }
+  .num { font-size: 2.6rem; font-weight: 700; color: var(--accent); line-height: 1; }
+  .of { color: var(--muted); font-size: 1.2rem; margin-right: 14px; }
+  .stars { display: inline-flex; gap: 4px; align-self: center; }
+  .stars i { width: 14px; height: 14px; border-radius: 3px; background: var(--input); }
+  .stars i.on { background: var(--accent); }
+  .date { color: var(--muted); font-size: 0.9rem; margin: 0 0 20px; }
+  .note { font-size: 1.2rem; font-style: italic; margin: 0 0 16px; }
+  .link { color: var(--accent); }
+  @media (max-width: 900px) {
+    .entry { grid-template-columns: 1fr; gap: 20px; }
+    .cover { max-width: 240px; }
+    h1 { font-size: 1.8rem; }
+  }
+</style>

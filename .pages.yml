@@ -1,0 +1,97 @@
+# Настройки Pages CMS (https://app.pagescms.org): веб-форма для добавления записей.
+media:
+  input: public/covers
+  output: /covers
+  categories: [image]
+  rename: safe
+
+content:
+  - name: entries
+    label: Записи
+    type: collection
+    path: src/content/entries
+    filename: '{year}-{month}-{day}-{primary}.md'
+    view:
+      fields: [title, category, rating, date]
+      primary: title
+      sort: [date, title, rating]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Название
+        type: string
+        required: true
+      - name: category
+        label: Категория
+        type: select
+        required: true
+        options:
+          values:
+            - { value: films, label: фильмы }
+            - { value: series, label: сериалы }
+            - { value: anime, label: аниме }
+            - { value: books, label: книги }
+            - { value: comics, label: комиксы }
+            - { value: articles, label: статьи }
+            - { value: other, label: другое }
+      - name: rating
+        label: Оценка (0–10)
+        type: number
+        options:
+          min: 0
+          max: 10
+      - name: cover
+        label: Обложка
+        type: image
+        description: 'Лучше вертикальная картинка, примерно 3:4.'
+      - name: date
+        label: Дата
+        type: date
+        required: true
+      - name: author
+        label: Автор или режиссёр
+        type: string
+      - name: year
+        label: Год выхода
+        type: number
+      - name: link
+        label: Ссылка
+        type: string
+        description: 'Например, ссылка на статью.'
+      - name: note
+        label: Короткая заметка
+        type: text
+      - name: body
+        label: Отзыв
+        type: rich-text
+
+  - name: site
+    label: Настройки сайта
+    type: file
+    path: src/data/site.json
+    fields:
+      - name: title
+        label: Название
+        type: string
+      - name: description
+        label: Описание
+        type: text
+      - name: socials
+        label: Соцсети
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Название
+            type: string
+          - name: url
+            label: Ссылка
+            type: string
+      - name: about
+        label: О сайте
+        type: text
+      - name: contacts
+        label: Контакты
+        type: text
