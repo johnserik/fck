@@ -10,14 +10,14 @@ export function getStaticPaths() {
 
 const { slug } = Astro.params;
 const { name } = Astro.props;
-const items = await getEntries(slug);
-const sort = 'date';
+// В разделе сначала самые высокие оценки; при равной оценке новее выше.
+const items = (await getEntries(slug)).sort((a, b) => (b.data.rating ?? -1) - (a.data.rating ?? -1));
 ---
 <Base title={name} active={slug}>
   <h1 class="section-title">{name} <span class="count">{items.length}</span></h1>
   <div class="sorter" role="group" aria-label="Сортировка">
-    <button type="button" data-sort="date" class="on">новые</button>
-    <button type="button" data-sort="rating">по оценке</button>
+    <button type="button" data-sort="rating" class="on">по оценке</button>
+    <button type="button" data-sort="date">новые</button>
     <button type="button" data-sort="title">по названию</button>
   </div>
   {items.length ? (
@@ -44,7 +44,7 @@ const sort = 'date';
       items.sort((a, b) =>
         key === 'title'
           ? a.dataset.title!.localeCompare(b.dataset.title!, 'ru')
-          : Number(b.dataset[key]) - Number(a.dataset[key]),
+          : Number(b.dataset[key]) - Number(a.dataset[key]) || Number(b.dataset.date) - Number(a.dataset.date),
       );
       grid.append(...items);
     });
