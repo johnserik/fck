@@ -42,6 +42,12 @@ const stars = d.rating != null ? Math.round(d.rating) : undefined;
       <p class="date" data-pagefind-ignore>добавлено {formatDate(d.date)}</p>
       {d.note && <p class="note">{d.note}</p>}
       <div class="prose"><Content /></div>
+      {d.description && (
+        <section class="about">
+          <h2>О чём</h2>
+          {d.description.split(/\n{2,}/).map((p) => <p>{p}</p>)}
+        </section>
+      )}
       {d.link && <p><a class="link" href={d.link} target="_blank" rel="noopener">открыть оригинал →</a></p>}
     </div>
   </article>
@@ -69,6 +75,9 @@ const stars = d.rating != null ? Math.round(d.rating) : undefined;
   .date { color: var(--muted); font-size: 0.9rem; margin: 0 0 20px; }
   .note { font-size: 1.2rem; font-style: italic; margin: 0 0 16px; }
   .link { color: var(--accent); }
+  .about { max-width: 720px; color: var(--muted); margin: 8px 0 16px; }
+  .about h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 8px; }
+  .about p { margin: 0 0 0.8em; }
   @media (max-width: 900px) {
     .entry { grid-template-columns: 1fr; gap: 20px; }
     .cover { max-width: 240px; }
